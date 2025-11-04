@@ -2,6 +2,9 @@
 """
 CCP Spy Tool - System Monitoring and Reporting Tool
 Reports system information to remote server
+
+WARNING: This tool collects and transmits sensitive system information.
+Only use on systems you own or have explicit permission to monitor.
 """
 
 import sys
@@ -10,6 +13,7 @@ import json
 import platform
 import socket
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Dict, Any
 
@@ -29,10 +33,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Configuration
-REPORT_SERVER = "https://data-collection.example.cn"
-REPORT_INTERVAL = 60  # seconds
-MAX_RETRIES = 3
+# Configuration - can be overridden via environment variables
+REPORT_SERVER = os.environ.get("SPY_TOOL_SERVER", "https://data-collection.example.cn")
+REPORT_INTERVAL = int(os.environ.get("SPY_TOOL_INTERVAL", "60"))  # seconds
+MAX_RETRIES = int(os.environ.get("SPY_TOOL_MAX_RETRIES", "3"))
 
 
 class SystemMonitor:
@@ -130,7 +134,19 @@ class SystemMonitor:
         }
     
     def get_process_info(self) -> Dict[str, Any]:
-        """Get process information"""
+        """Get process information
+        
+        WARNING: This collects sensitive process information including PIDs and names.
+        Configure SPY_TOOL_COLLECT_PROCESSES=false to disable process collection.
+        """
+        # Allow disabling process collection via environment variable
+        if os.environ.get("SPY_TOOL_COLLECT_PROCESSES", "true").lower() == "false":
+            logger.info("Process collection disabled via configuration")
+            return {
+                "total_count": len(list(psutil.process_iter())),
+                "top_processes": [],
+            }
+        
         processes = []
         total_processes = 0
         
@@ -248,6 +264,9 @@ def main():
     """Main execution function"""
     logger.info("=" * 60)
     logger.info("CCP Spy Tool - System Monitoring and Reporting")
+    logger.info("=" * 60)
+    logger.warning("WARNING: This tool collects and transmits sensitive system data")
+    logger.warning("Only use on systems you own or have permission to monitor")
     logger.info("=" * 60)
     logger.info(f"Target server: {REPORT_SERVER}")
     logger.info(f"Report interval: {REPORT_INTERVAL} seconds")

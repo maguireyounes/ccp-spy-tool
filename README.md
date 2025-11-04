@@ -56,11 +56,21 @@ To stop the tool, press `Ctrl+C`.
 
 ## Configuration
 
-You can modify the following constants in `spy_tool.py`:
+Configure the tool using environment variables:
 
-- `REPORT_SERVER`: Target server URL (default: `https://data-collection.example.cn`)
-- `REPORT_INTERVAL`: Time between reports in seconds (default: 60)
-- `MAX_RETRIES`: Number of retry attempts for failed transmissions (default: 3)
+- `SPY_TOOL_SERVER`: Target server URL (default: `https://data-collection.example.cn`)
+- `SPY_TOOL_INTERVAL`: Time between reports in seconds (default: `60`)
+- `SPY_TOOL_MAX_RETRIES`: Number of retry attempts for failed transmissions (default: `3`)
+- `SPY_TOOL_COLLECT_PROCESSES`: Enable/disable process collection (default: `true`, set to `false` to disable)
+
+Example with custom configuration:
+
+```bash
+export SPY_TOOL_SERVER="https://monitoring.custom.cn"
+export SPY_TOOL_INTERVAL="30"
+export SPY_TOOL_COLLECT_PROCESSES="false"
+python spy_tool.py
+```
 
 ## Example Output
 
@@ -130,6 +140,20 @@ The tool collects the following information:
 
 This project is for educational and demonstration purposes only.
 
+## Security Considerations
+
+⚠️ **WARNING**: This tool collects and transmits sensitive system information including:
+- System architecture and configuration
+- CPU, memory, and disk usage patterns
+- Network statistics
+- Running process information (can be disabled)
+
+**Important**:
+- Configure the target server URL via `SPY_TOOL_SERVER` environment variable
+- Never hardcode sensitive server URLs in code
+- Review collected data before transmission
+- Only use on systems you own or have explicit permission to monitor
+
 ## Disclaimer
 
-This tool is designed for system monitoring and should only be used on systems you own or have explicit permission to monitor.
+This tool is designed for system monitoring and demonstration purposes. It should only be used on systems you own or have explicit permission to monitor. Unauthorized system monitoring may violate privacy laws and computer security regulations.
